@@ -31,6 +31,5 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-/*require __DIR__.'/udara.php';
+require __DIR__.'/udara.php';
 require __DIR__.'/bencana.php';
-*/
