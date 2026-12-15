@@ -131,21 +131,17 @@
 
                 @auth
                     {{-- Menu Pelaporan Warga (Anggota 3) --}}
-                    @if(Route::has('bencana.lapor'))
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('bencana.lapor') ? 'active' : '' }}" href="{{ route('bencana.lapor') }}">
                             <i class="bi bi-exclamation-triangle me-1"></i> Lapor Bencana
                         </a>
                     </li>
-                    @endif
 
-                    @if(Route::has('bencana.riwayat'))
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('bencana.riwayat') ? 'active' : '' }}" href="{{ route('bencana.riwayat') }}">
                             <i class="bi bi-clock-history me-1"></i> Riwayat Laporan
                         </a>
                     </li>
-                    @endif
 
                     {{-- Menu Khusus Admin --}}
                     @if(Auth::user()->role === 'admin')
@@ -175,13 +171,11 @@
                         </li>
                         @endif
 
-                        @if(Route::has('bencana.verifikasi.index'))
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('bencana.verifikasi.*') ? 'active' : '' }}" href="{{ route('bencana.verifikasi.index') }}">
                                 <i class="bi bi-shield-check me-1"></i> Verifikasi Bencana
                             </a>
                         </li>
-                        @endif
                     @endif
                 @endauth
             </ul>
