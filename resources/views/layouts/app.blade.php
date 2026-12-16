@@ -121,13 +121,11 @@
                 </li>
 
                 {{-- Menu Grafik Udara (Anggota 2) --}}
-                @if(Route::has('udara.grafik'))
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('udara.grafik') ? 'active' : '' }}" href="{{ route('udara.grafik') }}">
-                        <i class="bi bi-graph-up-arrow me-1"></i> Tren Udara
+                        <i class="bi bi-graph-up-arrow me-1"></i> Grafik Udara
                     </a>
                 </li>
-                @endif
 
                 @auth
                     {{-- Menu Pelaporan Warga (Anggota 3) --}}
@@ -154,22 +152,16 @@
 
                     {{-- Menu Operasional Admin & Petugas (Anggota 2 & 3) --}}
                     @if(in_array(Auth::user()->role, ['admin', 'petugas']))
-                        @if(Route::has('udara.stasiun.index'))
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle {{ request()->is('udara/*') && !request()->routeIs('udara.grafik') ? 'active' : '' }}" href="#" data-bs-toggle="dropdown">
-                                <i class="bi bi-wind me-1"></i> Kelola Udara
+                                <i class="bi bi-wind me-1"></i> Modul Udara
                             </a>
                             <ul class="dropdown-menu shadow border-0 rounded-3">
                                 <li><a class="dropdown-item" href="{{ route('udara.stasiun.index') }}">Stasiun Pantau</a></li>
-                                @if(Route::has('udara.log.index'))
                                 <li><a class="dropdown-item" href="{{ route('udara.log.index') }}">Input & Log ISPU</a></li>
-                                @endif
-                                @if(Route::has('udara.mitigasi.index'))
                                 <li><a class="dropdown-item" href="{{ route('udara.mitigasi.index') }}">Panduan Mitigasi</a></li>
-                                @endif
                             </ul>
                         </li>
-                        @endif
 
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('bencana.verifikasi.*') ? 'active' : '' }}" href="{{ route('bencana.verifikasi.index') }}">
