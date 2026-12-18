@@ -1,52 +1,116 @@
 @extends('layouts.app')
-@section('title', 'Edit Stasiun Pantau - SiagaIklim')
+@section('title', 'Edit Stasiun Pantau — SiagaIklim')
+
+@push('styles')
+<style>
+    #stasiunMap { height: 340px; width: 100%; border-radius: 12px; border: 1px solid #cbd5e1; }
+</style>
+@endpush
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <h5 class="fw-bold mb-3">Edit Stasiun Pemantau Udara</h5>
-                <form action="{{ route('udara.stasiun.update', $stasiun->id) }}" method="POST">
-                    @csrf @method('PUT')
-                    <div class="mb-3">
-                        <label class="form-label">Wilayah Administratif</label>
-                        <select name="wilayah_id" class="form-select" required>
-                            @foreach($wilayah as $w)
-                                <option value="{{ $w->id }}" {{ old('wilayah_id', $stasiun->wilayah_id) == $w->id ? 'selected' : '' }}>
-                                    {{ $w->nama_kecamatan }} - {{ $w->nama_kota }}
-                                </option>
-                            @endforeach
-                        </select>
+<div class="mb-3">
+    <a href="{{ route('udara.stasiun.index') }}" class="text-decoration-none small fw-semibold">
+        <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Stasiun
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-1">Edit Stasiun: {{ $stasiun->nama_stasiun }}</h5>
+            <p class="text-muted small mb-4">Perbarui informasi stasiun, status aktif, atau titik koordinatnya.</p>
+
+            <form action="{{ route('udara.stasiun.update', $stasiun->id) }}" method="POST">
+                @csrf @method('PUT')
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Wilayah Administratif</label>
+                    <select name="wilayah_id" id="selectWilayah" class="form-select" required>
+                        @foreach($wilayah as $w)
+                            <option value="{{ $w->id }}"
+                                    data-lat="{{ $w->latitude }}"
+                                    data-lng="{{ $w->longitude }}"
+                                    {{ old('wilayah_id', $stasiun->wilayah_id) == $w->id ? 'selected' : '' }}>
+                                {{ $w->nama_kecamatan }} — {{ $w->nama_kota }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Nama Stasiun Pantau</label>
+                    <input type="text" name="nama_stasiun" class="form-control" value="{{ old('nama_stasiun', $stasiun->nama_stasiun) }}" required>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-semibold">Latitude</label>
+                        <input type="text" name="latitude" id="latInput" class="form-control bg-light" value="{{ old('latitude', $stasiun->latitude) }}" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Nama Stasiun</label>
-                        <input type="text" name="nama_stasiun" class="form-control" value="{{ old('nama_stasiun', $stasiun->nama_stasiun) }}" required>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-semibold">Longitude</label>
+                        <input type="text" name="longitude" id="lngInput" class="form-control bg-light" value="{{ old('longitude', $stasiun->longitude) }}" required>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Latitude</label>
-                            <input type="text" name="latitude" class="form-control" value="{{ old('latitude', $stasiun->latitude) }}" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Longitude</label>
-                            <input type="text" name="longitude" class="form-control" value="{{ old('longitude', $stasiun->longitude) }}" required>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Status Operasional</label>
-                        <select name="status_aktif" class="form-select">
-                            <option value="1" {{ $stasiun->status_aktif ? 'selected' : '' }}>Aktif (Tampil di Peta)</option>
-                            <option value="0" {{ !$stasiun->status_aktif ? 'selected' : '' }}>Nonaktif (Pemeliharaan)</option>
-                        </select>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <a href="{{ route('udara.stasiun.index') }}" class="btn btn-secondary">Kembali</a>
-                        <button type="submit" class="btn btn-warning">Perbarui Stasiun</button>
-                    </div>
-                </form>
-            </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Status Operasional</label>
+                    <select name="status_aktif" class="form-select">
+                        <option value="1" {{ $stasiun->status_aktif ? 'selected' : '' }}>Aktif (Tampil di Peta Utama)</option>
+                        <option value="0" {{ !$stasiun->status_aktif ? 'selected' : '' }}>Nonaktif (Sedang Pemeliharaan)</option>
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{{ route('udara.stasiun.index') }}" class="btn btn-light border px-4">Batal</a>
+                    <button type="submit" class="btn btn-warning fw-semibold px-4">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card-modern p-4 h-100">
+            <h6 class="fw-bold mb-1"><i class="bi bi-pin-map-fill text-primary me-1"></i> Sesuaikan Lokasi Stasiun</h6>
+            <p class="text-muted small mb-3">Geser pin atau klik peta untuk memperbarui titik koordinat stasiun.</p>
+            <div id="stasiunMap"></div>
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    const latInput = document.getElementById('latInput');
+    const lngInput = document.getElementById('lngInput');
+    const selectWilayah = document.getElementById('selectWilayah');
+
+    const initLat = parseFloat(latInput.value) || -7.8228;
+    const initLng = parseFloat(lngInput.value) || 112.0119;
+
+    const sMap = L.map('stasiunMap').setView([initLat, initLng], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(sMap);
+
+    const pin = L.marker([initLat, initLng], { draggable: true }).addTo(sMap);
+
+    function setCoords(lat, lng, zoom = null) {
+        latInput.value = Number(lat).toFixed(6);
+        lngInput.value = Number(lng).toFixed(6);
+        pin.setLatLng([lat, lng]);
+        if (zoom) sMap.flyTo([lat, lng], zoom);
+    }
+
+    pin.on('dragend', () => {
+        const pos = pin.getLatLng();
+        setCoords(pos.lat, pos.lng);
+    });
+
+    sMap.on('click', (e) => setCoords(e.latlng.lat, e.latlng.lng));
+
+    selectWilayah.addEventListener('change', function () {
+        const opt = this.options[this.selectedIndex];
+        const lat = opt.getAttribute('data-lat');
+        const lng = opt.getAttribute('data-lng');
+        if (lat && lng) setCoords(lat, lng, 14);
+    });
+</script>
+@endpush
