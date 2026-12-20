@@ -8,13 +8,44 @@ use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::orderByRaw("FIELD(role, 'admin', 'petugas', 'warga')")
-            ->latest()
-            ->get();
+        $role = $request->query('role');
+        $q = trim((string) $request->query('q'));
 
-        return view('users.index', compact('users'));
+        $query = User::query();
+
+        if (in_array($role, ['admin', 'petugas', 'warga'], true)) {
+            $query->where('role', $role);
+        }
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%");
+            });
+        }
+
+        $users = $query
+            ->orderByRaw("FIELD(role, 'admin', 'petugas', 'warga')")
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $totalUsers = User::count();
+        $totalAdmin = User::where('role', 'admin')->count();
+        $totalPetugas = User::where('role', 'petugas')->count();
+        $totalWarga = User::where('role', 'warga')->count();
+
+        return view('users.index', compact(
+            'users',
+            'role',
+            'q',
+            'totalUsers',
+            'totalAdmin',
+            'totalPetugas',
+            'totalWarga'
+        ));
     }
 
     public function updateRole(Request $request, User $user)
@@ -28,7 +59,8 @@ class UserController extends Controller
         }
 
         $user->update(['role' => $validated['role']]);
-        return back()->with('success', "Peran pengguna {$user->name} berhasil diubah menjadi {$validated['role']}.");
+
+        return back()->with('success', "Peran pengguna {$user->name} berhasil diubah menjadi " . ucfirst($validated['role']) . '.');
     }
 
     public function destroy(User $user)
@@ -37,7 +69,12 @@ class UserController extends Controller
             return back()->with('error', 'Akun yang sedang digunakan tidak dapat dihapus.');
         }
 
-        $user->delete();
-        return back()->with('success', 'Akun pengguna berhasil dihapus.');
+        try {
+            $nama = $user->name;
+            $user->delete();
+            return back()->with('success', "Akun {$nama} berhasil dihapus.");
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Akun tidak dapat dihapus karena masih tercatat sebagai petugas pada data verifikasi alert.');
+        }
     }
 }
