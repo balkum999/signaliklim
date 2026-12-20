@@ -1,58 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SiagaIklim — Peta Pantau Kualitas Udara & Bencana Iklim (SDG 13)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**SiagaIklim** adalah aplikasi web berbasis **Laravel** untuk pemantauan kualitas udara (*Indeks Standar Pencemar Udara / ISPU*) dan sistem peringatan dini (*early warning*) bencana iklim berbasis partisipasi warga (*crowdsourcing*). Proyek ini dikembangkan untuk mendukung target **SDG 13: Penanganan Perubahan Iklim (Climate Action)**.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Publik (Tanpa Login)
+- **Peta Interaktif Real-Time (Leaflet.js):** Menampilkan titik stasiun pemantau kualitas udara (berkode warna kategori ISPU) dan pin peringatan dini bencana terverifikasi.
+- **Ringkasan KPI & Pantauan Langsung:** Kartu statistik status udara tertinggi, jumlah stasiun aktif, level siaga tertinggi, filter lapisan peta, serta fitur *click-to-fly* dari daftar pantauan ke lokasi di peta.
+- **Grafik Tren Kualitas Udara (Chart.js):** Riwayat 20 pencatatan terakhir nilai ISPU dan konsentrasi partikel PM2.5 per stasiun.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Warga (`role: warga`)
+- **Registrasi, Login, Edit Profil & Ubah Password:** Manajemen akun mandiri dengan autentikasi sesi dan proteksi peran (RBAC).
+- **Lapor Bencana Iklim:** Pengiriman laporan lapangan (`Banjir`, `Longsor`, `Kebakaran`, `Cuaca Ekstrem`) dilengkapi **Leaflet Coordinate Picker**, tombol kunci GPS perangkat, dan unggah foto bukti (`JPG/PNG`, maks. 2 MB).
+- **Riwayat, Edit & Pembatalan Laporan:** Memantau status validasi petugas dan mengubah/membatalkan laporan selama masih berstatus `Menunggu`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Petugas BPBD / DLH (`role: petugas`)
+- **Panel Moderasi & Penerbitan Alert:** Memverifikasi atau menolak laporan warga serta menerbitkan level siaga (`Waspada`, `Siaga`, `Awas`) beserta instruksi keselamatan ke peta utama.
+- **CRUD Stasiun Pantau & Log Kualitas Udara:** Menambah stasiun dengan peta pemilih koordinat, menginput data sensor ISPU & PM2.5 dengan penentuan kategori otomatis, serta mengelola teks rekomendasi mitigasi.
 
-## Learning Laravel
+### Admin (`role: admin`)
+- Seluruh akses Petugas.
+- **CRUD Master Wilayah:** Pengelolaan data kecamatan/kota, populasi terdampak, dan koordinat pusat wilayah dengan peta interaktif.
+- **Manajemen Akun & Role:** Pencarian/filter akun, mengubah hak akses (`warga` ↔ `petugas` ↔ `admin`), dan penghapusan akun dengan proteksi integritas data.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Teknologi yang Digunakan
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Backend:** PHP 8.4+, Laravel 13
+- **Database:** MySQL / MariaDB (`db_siaga_iklim`)
+- **Frontend:** Blade Template, Bootstrap 5.3, Bootstrap Icons, Plus Jakarta Sans
+- **Visualisasi Spasial & Grafik:** Leaflet.js 1.9.4 (OpenStreetMap), Chart.js
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Skema Database & Pembagian Modul Tim (3 Orang)
 
-## Agentic Development
+Repositori menggunakan pemisahan folder controller, views, dan route (`routes/web.php`, `routes/udara.php`, `routes/bencana.php`) untuk meminimalkan konflik saat kolaborasi Git.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Anggota | Modul Tanggung Jawab | Tabel Database | File Route |
+| :--- | :--- | :--- | :--- |
+| **Anggota 1 (Kapten)** | Core, Auth, Profil, Manajemen User, Master Wilayah & Peta Utama | `users`, `wilayah` | `routes/web.php` |
+| **Anggota 2** | Stasiun Pantau, Input Log ISPU, Panduan Mitigasi & Grafik Tren | `stasiun_pantau`, `rekomendasi_mitigasi`, `log_kualitas_udara` | `routes/udara.php` |
+| **Anggota 3** | Crowdsourcing Laporan Bencana & Panel Verifikasi Alert | `laporan_bencana`, `verifikasi_alert` | `routes/bencana.php` |
 
-```bash
-composer require laravel/boost --dev
+## Panduan Instalasi Lokal
 
-php artisan boost:install
-```
+1. **Clone repositori dan masuk ke folder proyek:**
+   ```bash
+   git clone https://github.com/balkum999/signaliklim.git
+   cd signaliklim
+   ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+2. **Pasang dependensi Composer:**
+   ```bash
+   composer install
+   ```
 
-## Contributing
+3. **Salin dan atur file `.env`:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Pastikan layanan MySQL (XAMPP / MariaDB) aktif, buat database kosong bernama **`db_siaga_iklim`** (`utf8mb4_unicode_ci`), lalu sesuaikan konfigurasi database di `.env`:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=db_siaga_iklim
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+4. **Jalankan migrasi dan seeder data demo:**
+   ```bash
+   php artisan migrate
+   php artisan db:seed --class=DemoPetaSeeder
+   ```
 
-## Code of Conduct
+5. **Buat symbolic link untuk foto bukti bencana:**
+   ```bash
+   php artisan storage:link
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+6. **Jalankan server pengembangan:**
+   ```bash
+   php artisan serve
+   ```
+   Buka aplikasi di browser pada `http://127.0.0.1:8000`.
 
-## Security Vulnerabilities
+## Akun Uji Coba (Seeder)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Peran | Email | Kata Sandi |
+| :--- | :--- | :--- |
+| **Admin** | `admin@siagaiklim.id` | `password123` |
+| **Petugas BPBD** | `petugas@siagaiklim.id` | `password123` |
+| **Warga** | `warga@siagaiklim.id` | `password123` |
 
-## License
+## Business Value
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **B2G Analytics:** Data kualitas udara mikro-lokal dan titik laporan bencana terverifikasi bagi BPBD/DLH untuk mendukung respons cepat dan indikator SDG 13.1.
+- **B2B API Ready:** Endpoint spasial `/peta/data` siap dikembangkan menjadi layanan peringatan cuaca ekstrem bagi sektor logistik, konstruksi, dan asuransi.
+- **Freemium & CSR/ESG:** Akses informasi publik gratis bagi masyarakat dengan peluang sponsor perusahaan untuk pemeliharaan titik stasiun pantau.
