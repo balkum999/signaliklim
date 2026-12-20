@@ -61,4 +61,14 @@ class VerifikasiController extends Controller
 
         return redirect()->route('bencana.verifikasi.index')->with('success', $pesan);
     }
+    public function edit(LaporanBencana $laporan)
+    {
+        $laporan->load(['user', 'wilayah', 'verifikasiAlert.petugas']);
+        return view('bencana.verifikasi_edit', compact('laporan'));
+    }
+
+    public function update(Request $request, LaporanBencana $laporan)
+    {
+        return $this->proses($request, $laporan);
+    }
 }
