@@ -71,4 +71,43 @@ class LaporanController extends Controller
         $laporan->delete();
         return redirect()->route('bencana.riwayat')->with('success', 'Laporan berhasil dibatalkan.');
     }
+    public function edit(LaporanBencana $laporan)
+    {
+        if ($laporan->user_id !== Auth::id() || $laporan->status_validasi !== 'Menunggu') {
+            abort(403, 'Laporan yang sudah diproses tidak dapat diubah.');
+        }
+
+        $wilayah = Wilayah::orderBy('nama_kota')->orderBy('nama_kecamatan')->get();
+        return view('bencana.edit', compact('laporan', 'wilayah'));
+    }
+
+    public function update(Request $request, LaporanBencana $laporan)
+    {
+        if ($laporan->user_id !== Auth::id() || $laporan->status_validasi !== 'Menunggu') {
+            abort(403, 'Laporan yang sudah diproses tidak dapat diubah.');
+        }
+
+        $validated = $request->validate([
+            'wilayah_id' => ['required', 'exists:wilayah,id'],
+            'jenis_bencana' => ['required', 'in:Banjir,Longsor,Kebakaran,Cuaca Ekstrem'],
+            'deskripsi' => ['required', 'string', 'min:10'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'foto_bukti' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ]);
+
+        if ($request->hasFile('foto_bukti')) {
+            if ($laporan->foto_bukti) {
+                Storage::disk('public')->delete($laporan->foto_bukti);
+            }
+            $validated['foto_bukti'] = $request->file('foto_bukti')->store('bukti_bencana', 'public');
+        } else {
+            unset($validated['foto_bukti']);
+        }
+
+        $laporan->update($validated);
+
+        return redirect()->route('bencana.riwayat')
+            ->with('success', 'Laporan bencana berhasil diperbarui.');
+    }
 }
