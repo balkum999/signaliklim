@@ -17,7 +17,19 @@
                     <th>Deskripsi & Bukti</th>
                     <th>Status Validasi</th>
                     <th>Respon / Alert Resmi</th>
-                    <th width="100">Aksi</th>
+                    <td class="text-end pe-3">
+                        @if($item->status_validasi === 'Menunggu')
+                            <a href="{{ route('bencana.edit', $item->id) }}" class="btn btn-outline-warning btn-sm" title="Edit Laporan">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <form action="{{ route('bencana.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Batalkan laporan bencana ini?')">
+                                @csrf @method('DELETE')
+                                <button class="btn btn-outline-danger btn-sm">Batalkan</button>
+                            </form>
+                        @else
+                            <span class="badge bg-light text-muted border"><i class="bi bi-lock-fill me-1"></i>Terkunci</span>
+                        @endif
+                    </td>
                 </tr>
             </thead>
             <tbody>
