@@ -25,7 +25,14 @@
                     <th>Detail & Foto</th>
                     <th>Status</th>
                     <th>Info Alert Aktif</th>
-                    <th width="130">Tindakan</th>
+                    <td class="text-end pe-3">
+                        <a href="{{ route('bencana.verifikasi.edit', $lap->id) }}" class="btn btn-outline-warning btn-sm" title="Edit Halaman Penuh">
+                            <i class="bi bi-pencil-square"></i> Edit
+                        </a>
+                        <button type="button" class="btn btn-teal btn-sm px-2 rounded-3" data-bs-toggle="modal" data-bs-target="#modalVerif{{ $lap->id }}">
+                            Proses
+                        </button>
+                    </td>
                 </tr>
             </thead>
             <tbody>
