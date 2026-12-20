@@ -148,6 +148,11 @@
                                 <i class="bi bi-geo-alt me-1"></i> Master Wilayah
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">
+                                <i class="bi bi-people me-1"></i> Manajemen User
+                            </a>
+                        </li>
                     @endif
 
                     {{-- Menu Operasional Admin & Petugas (Anggota 2 & 3) --}}
@@ -194,6 +199,12 @@
                                 <div class="small fw-bold text-dark">{{ Auth::user()->name }}</div>
                                 <div class="text-muted" style="font-size: 0.75rem;">{{ Auth::user()->email }}</div>
                             </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="{{ route('profile.edit') }}">
+                                    <i class="bi bi-person-gear me-2"></i>Profil Saya
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
                             <li>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
