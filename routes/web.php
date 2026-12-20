@@ -6,6 +6,8 @@ use App\Http\Controllers\PetaController;
 use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\Bencana\LaporanController;
 use App\Http\Controllers\Bencana\VerifikasiController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserController;
 /*Route::get('/', function () {
     return view('welcome');
 });
@@ -29,6 +31,25 @@ Route::middleware('auth')->group(function () {
     // Khusus Admin untuk CRUD Master Wilayah
     Route::middleware('role:admin')->group(function () {
         Route::resource('wilayah', WilayahController::class)->except(['show']);
+    });
+});
+
+// Fitur Pengguna Terautentikasi
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Edit Profil & Ubah Password (Semua Role)
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // Khusus Admin
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('wilayah', WilayahController::class)->except(['show']);
+
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::patch('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     });
 });
 
