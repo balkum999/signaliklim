@@ -7,6 +7,8 @@
 
 Meningkatnya intensitas cuaca ekstrem, banjir lokal, tanah longsor, serta penurunan kualitas udara akibat emisi dan pembakaran lahan membuat masyarakat membutuhkan informasi lingkungan yang cepat, akurat, dan mudah dipahami di tingkat kecamatan. Selama ini data kualitas udara dan peringatan kejadian bencana sering tersebar di berbagai kanal tanpa validasi terpusat maupun panduan mitigasi yang jelas bagi warga terdampak. **SiagaIklim** hadir sebagai platform *early warning* berbasis web yang menggabungkan pemantauan sensor ISPU/PM2.5 dengan laporan lapangan warga (*crowdsourcing*) yang diverifikasi petugas sebelum ditampilkan ke peta publik.
 
+
+## TABEL ERD
 ```mermaid
 
 erDiagram
