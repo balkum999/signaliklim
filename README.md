@@ -2,6 +2,103 @@
 
 **SiagaIklim** adalah aplikasi web berbasis **Laravel** untuk pemantauan kualitas udara (*Indeks Standar Pencemar Udara / ISPU*) dan sistem peringatan dini (*early warning*) bencana iklim berbasis partisipasi warga (*crowdsourcing*). Proyek ini dikembangkan untuk mendukung target **SDG 13: Penanganan Perubahan Iklim (Climate Action)**.
 
+
+## Deskripsi Masalah (SDG 13 — Climate Action)
+
+Meningkatnya intensitas cuaca ekstrem, banjir lokal, tanah longsor, serta penurunan kualitas udara akibat emisi dan pembakaran lahan membuat masyarakat membutuhkan informasi lingkungan yang cepat, akurat, dan mudah dipahami di tingkat kecamatan. Selama ini data kualitas udara dan peringatan kejadian bencana sering tersebar di berbagai kanal tanpa validasi terpusat maupun panduan mitigasi yang jelas bagi warga terdampak. **SiagaIklim** hadir sebagai platform *early warning* berbasis web yang menggabungkan pemantauan sensor ISPU/PM2.5 dengan laporan lapangan warga (*crowdsourcing*) yang diverifikasi petugas sebelum ditampilkan ke peta publik.
+
+
+erDiagram
+    users ||--o{ laporan_bencana : "melaporkan"
+    users ||--o{ verifikasi_alert : "memvalidasi (petugas_id)"
+    wilayah ||--o{ stasiun_pantau : "memiliki"
+    wilayah ||--o{ laporan_bencana : "lokasi"
+    stasiun_pantau ||--o{ log_kualitas_udara : "mencatat"
+    rekomendasi_mitigasi ||--o{ log_kualitas_udara : "acuan kategori"
+    laporan_bencana ||--o| verifikasi_alert : "diterbitkan menjadi"
+
+    users {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        enum role "admin, petugas, warga"
+        string no_hp
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    wilayah {
+        bigint id PK
+        string nama_kecamatan
+        string nama_kota
+        decimal latitude
+        decimal longitude
+        int populasi_terdampak
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    stasiun_pantau {
+        bigint id PK
+        bigint wilayah_id FK
+        string nama_stasiun
+        decimal latitude
+        decimal longitude
+        boolean status_aktif
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    rekomendasi_mitigasi {
+        bigint id PK
+        enum kategori_udara UK "Baik, Sedang, Tidak Sehat, Berbahaya"
+        text saran_kesehatan
+        text tindakan_pencegahan
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    log_kualitas_udara {
+        bigint id PK
+        bigint stasiun_id FK
+        int nilai_ispu
+        decimal pm25
+        enum kategori FK
+        datetime waktu_catat
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    laporan_bencana {
+        bigint id PK
+        bigint user_id FK
+        bigint wilayah_id FK
+        enum jenis_bencana "Banjir, Longsor, Kebakaran, Cuaca Ekstrem"
+        text deskripsi
+        string foto_bukti
+        decimal latitude
+        decimal longitude
+        enum status_validasi "Menunggu, Terverifikasi, Ditolak"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    verifikasi_alert {
+        bigint id PK
+        bigint laporan_id FK, UK
+        bigint petugas_id FK
+        enum level_siaga "Waspada, Siaga, Awas"
+        text pesan_peringatan
+        timestamp waktu_terbit
+        timestamp created_at
+        timestamp updated_at
+    }
+
+
+
+
+
 ## Fitur Utama
 
 ### Publik (Tanpa Login)
